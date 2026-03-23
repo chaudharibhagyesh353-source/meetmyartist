@@ -2,3 +2,21 @@ rootProject.name = 'FreshApp'
 apply from: file("../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesSettingsGradle(settings)
 include ':app'
 includeBuild('../node_modules/@react-native/gradle-plugin')
+
+// 🔥 THE "Surgical Strike" FIX FOR :gradle-plugin:compileKotlin
+// This forces the internal plugin build to use your project's Kotlin 1.8.22 
+// version instead of the conflicting Gradle 8.3 internal version.
+gradle.beforeProject { project ->
+    if (project.name == 'react-native-gradle-plugin') {
+        project.buildscript.configurations.all {
+            resolutionStrategy.force "org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.22"
+            resolutionStrategy.force "org.jetbrains.kotlin:kotlin-stdlib:1.8.22"
+        }
+        
+        project.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+            kotlinOptions {
+                jvmTarget = "17"
+            }
+        }
+    }
+}
